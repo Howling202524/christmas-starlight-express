@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<title>圣诞星光列车 · 给朋友的圣诞电影</title>
+<style>/*STYLE*/</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
+<symbol id="star" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M12 0Q13.1 10.5 24 12 13.2 13.2 12 24 10.5 13.3 0 12 10.7 10.5 12 0Z"/></symbol>
+<symbol id="ico-play" viewBox="0 0 24 24"><path fill="currentColor" d="M6 5c0-1.4 1-2 2.4-1.2l12 7q1.9 1.2 0 2.4l-12 7C7 21 6 20.4 6 19Z"/></symbol>
+<symbol id="ico-pause" viewBox="0 0 24 24"><path stroke-width="4.5" d="M7.5 5v14m9-14v14"/></symbol>
+<symbol id="ico-mute" viewBox="0 0 24 24"><path d="M4 9h3l5-5v16l-5-5H4zM17 9l5 6m0-6-5 6"/></symbol>
+<symbol id="ico-volume" viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3zM16 9q2.8 3 0 6m3-9q6 6 0 12"/></symbol>
+<symbol id="ico-refresh" viewBox="0 0 24 24"><path d="M3 11a9 9 0 0 1 16-5l1.3 1.5M20.5 3v5H15M21 13A9 9 0 0 1 5 18l-1.3-1.5M3.5 21v-5H9"/></symbol>
+<symbol id="ico-image" viewBox="0 0 24 24"><rect x="2.5" y="3.5" width="19" height="17" rx="3"/><path d="m3 17 5-5 4.5 4 4-3 4.5 4"/><circle cx="15.8" cy="8.8" r="1.6"/></symbol>
+<symbol id="ico-gif" viewBox="0 0 24 24"><path d="M20 8A9 9 0 1 0 20 16M16 8h5V3"/><path d="M10 8.4v7.2l5.6-3.6z" fill="currentColor" stroke-width="1.4"/></symbol>
+<symbol id="ico-film" viewBox="0 0 24 24"><rect x="2" y="5" width="14" height="14" rx="2.5"/><path d="m16 10 6-4v12l-6-4z"/></symbol>
+<symbol id="ico-expand" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></symbol>
+<symbol id="ico-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+</defs></svg>
+<div class="atmosphere" aria-hidden="true"><canvas id="sky"></canvas></div>
+<main>
+<section class="preview" aria-label="预览圣诞贺卡">
+<div class="frame">
+ <div class="card" id="card">
+  <img id="poster" alt="烟花和星星照亮圣诞树，一列载着礼物和小雪人的红色小火车从树下开过。">
+  <video id="movie" preload="metadata" playsinline webkit-playsinline aria-label="圣诞星光列车，时长二十二点五秒"></video>
+  <canvas id="ink" width="1440" height="2560" aria-hidden="true"></canvas>
+  <button id="maximize" title="放大预览" aria-label="放大预览"><svg><use href="#ico-expand"/></svg></button>
+ </div>
+ <i></i><i></i><i></i><i></i>
+</div>
+<div class="player">
+ <button id="play"><svg><use href="#ico-play"/></svg><span>播放电影</span></button>
+ <input type="range" aria-label="动画播放进度" id="seek" min="0" max="22.5" value="0" step=".01">
+ <time id="runtime">0:22.5</time>
+ <button id="sound" title="关闭预览声音" aria-label="关闭预览声音"><svg><use href="#ico-volume"/></svg></button>
+</div>
+</section>
+<section class="station" aria-labelledby="title">
+<header>
+<div class="rail"><span></span><svg class="spark"><use href="#star"/></svg><span class="rail-id">Nº 1225</span><span class="cut">电影版</span><svg class="spark"><use href="#star"/></svg><span></span></div>
+<h1 id="title">圣诞星光列车</h1>
+<p>把你和朋友的名字，写进一部圣诞小电影。</p>
+</header>
+<form id="editor" autocomplete="off">
+<fieldset id="writing">
+<div class="pair">
+ <label>送给<input type="text" name="to" id="recipient" placeholder="朋友的名字" maxlength="12" spellcheck="false"></label>
+ <label>署名<input type="text" name="by" id="author" placeholder="你的名字" maxlength="12" spellcheck="false"></label>
+</div>
+<div class="row"><label for="note">圣诞祝福</label><button type="button" id="last"><svg><use href="#ico-play"/></svg>预览片尾</button><button type="button" id="idea"><svg><use href="#ico-refresh"/></svg>换一句</button></div>
+<div class="field"><textarea id="note" rows="2" maxlength="24" spellcheck="false" placeholder="想对朋友说的话">把这一树的好运，都送给你</textarea><span id="length">12 / 24</span></div>
+</fieldset>
+<div class="cta">
+ <button id="jpg" type="button"><svg><use href="#ico-image"/></svg>保存贺卡</button>
+ <button id="gif" type="button"><svg><use href="#ico-gif"/></svg>保存动图</button>
+ <button id="mp4" type="button"><svg><use href="#ico-film"/></svg><span>导出电影</span></button>
+</div>
+<div id="notice" role="status" aria-live="polite">名字和署名可留空。影片含音乐，可直接发给朋友。</div>
+</form>
+<footer><svg class="spark"><use href="#star"/></svg><span>12 · 25</span><svg class="spark"><use href="#star"/></svg></footer>
+</section>
+</main>
+<dialog id="viewer" aria-label="放大预览"><button id="dismiss" aria-label="关闭预览"><svg><use href="#ico-close"/></svg></button><img alt="圣诞贺卡预览"><canvas id="enlarged" width="720" height="1280" aria-label="动画预览"></canvas></dialog>
+<script id="gifdata" type="application/octet-stream">GIFDATA</script>
+<script id="jpgdata" type="application/octet-stream">IMGDATA</script>
+<script id="mp4data" type="application/octet-stream">MOVDATA</script>
+<script>/*APP*/</script>
+</body>
+</html>

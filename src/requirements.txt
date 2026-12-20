@@ -1,0 +1,12 @@
+moderngl==5.13.0
+glcontext==3.3.0
+imageio-ffmpeg==0.8.2
+numpy==2.5.2
+pillow==12.3.0
+scipy==1.18.1
+fonttools==4.63.0
+brotli==1.2.0
+uharfbuzz==0.57.0
+freetype-py==2.5.1
+playwright==1.62.0
+

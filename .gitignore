@@ -1,0 +1,14 @@
+node_modules/
+__pycache__/
+*.pyc
+*.npz
+*.wav
+*.log*
+.env*
+.venv/
+src/cine/*.mp4
+src/cine/*.mkv
+src/cine/*.bin
+src/cine/*.gif
+src/cine/*.jpg
+src/cine/personal.html
