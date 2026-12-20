@@ -27,14 +27,39 @@ function bytes(id){
  el.remove();
  return out;
 }
-const gifData=bytes("gifdata");
-const videoData=bytes('mp4data');
-movie.src=URL.createObjectURL(new Blob([videoData],{type:'video/mp4'}));
-poster.src=URL.createObjectURL(new Blob([bytes('jpgdata')],{type:'image/jpeg'}));
+const showTo=$('showTo'),showBy=$('showBy');
+const formats=[$('vertical'),$('horizontal')];
+const assets=[['gifdata','mp4data','jpgdata'],['widegif','widemp4','widejpg']].map(([gifId,filmId,imgId])=>{
+ const data=bytes(filmId);
+ return {data,gif:bytes(gifId),url:URL.createObjectURL(new Blob([data],{type:'video/mp4'})),image:URL.createObjectURL(new Blob([bytes(imgId)],{type:'image/jpeg'}))};
+});
+let wide=false,version=0;
+function switchFormat(next,init=false){
+ if(busy||(!init&&next===wide))return;
+ const resume=previewing&&!movie.paused;
+ const at=previewing?movie.currentTime:0;
+ const token=++version;
+ movie.pause();
+ wide=next;
+ document.body.classList.toggle('wide',wide);
+ formats.forEach((b,i)=>b.setAttribute('aria-pressed',String(Boolean(i)===wide)));
+ const asset=assets[Number(wide)];
+ poster.src=asset.image;
+ movie.src=asset.url;
+ ink.width=wide?2560:1440;ink.height=wide?1440:2560;
+ enlarged.width=wide?1280:720;enlarged.height=wide?720:1280;
+ if(previewing)movie.currentTime=Math.min(at,duration-.034);
+ if(!init){
+  setState(defaultMessage);timeBar();playerLabel(resume);
+  if(resume)movie.play().catch(()=>{if(token===version)playerLabel(false)});
+ }
+}
+formats.forEach((btn,i)=>btn.onclick=()=>switchFormat(Boolean(i)));
+switchFormat(false,true);
 const smooth=x=>{const k=Math.max(0,Math.min(1,x));return k*k*(3-2*k)};
 const clean=s=>s.replace(/[\r\n\s]+/g," ").trim();
-const values=()=>({who:clean(to.value),sender:clean(from.value),wish:clean(note.value)});
-const label=()=>('圣诞星光列车·电影版'+(values().who?'·送给'+values().who:'')).replace(/[\\/:*?"<>|]/g,'');
+const values=()=>({who:showTo.checked?clean(to.value):'',sender:showBy.checked?clean(from.value):'',wish:clean(note.value)});
+const label=()=>('圣诞星光列车·'+(wide?'横屏':'竖屏')+(values().who?'·送给'+values().who:'')).replace(/[\\/:*?"<>|]/g,'');
 const serif='"Noto Serif SC","Source Han Serif SC","Songti SC","STSong","SimSun",serif';
 function diamond(ctx,x,y,r){
  ctx.beginPath();
@@ -51,7 +76,9 @@ function lettering(ctx,data,t=duration){
  if(t<9.9)return;
  const w=ctx.canvas.width;
  ctx.save();
- ctx.scale(w/1080,w/1080);
+ const design=wide?1920:1080;
+ ctx.scale(w/design,w/design);
+ if(wide)ctx.translate(-25,0);
  ctx.textAlign='center';
  ctx.textBaseline='middle';
  ctx.shadowColor='rgba(1,9,25,.96)';
@@ -63,7 +90,7 @@ function lettering(ctx,data,t=duration){
   ctx.save();
   ctx.globalAlpha=opacity;
   const heading=main?'600':'500';
-  const max=main?893:894;
+  const max=wide?850:(main?893:894);
   const track=main?3.55:2.65;
   function setSize(px){
    ctx.font=heading+' '+px+'px '+serif;
@@ -72,7 +99,7 @@ function lettering(ctx,data,t=duration){
   setSize(size);
   let measure=ctx.measureText(s).width;
   if(measure>max){size=Math.max(24,size*max/measure);setSize(size);measure=ctx.measureText(s).width}
-  const l=Math.min((1024-measure)*.5-39,119);
+  const l=Math.min(((wide?925:1024)-measure)*.5-39,119);
   if(main&&l>18){
     ctx.save();
     ctx.shadowColor='#f6aa4eab';ctx.shadowBlur=w*.0055;
@@ -90,6 +117,11 @@ function lettering(ctx,data,t=duration){
   ctx.fillText(s,540,y+(1-opacity)*8,max);
   ctx.restore();
  };
+ if(wide){
+  if(wish)line(wish,double?735:753,46,true,smooth((t-10.78)/.84));
+  if(envelope)line(envelope,double?819:753,double?36:46,!double,smooth((t-11.02)/.87));
+  ctx.restore();return;
+ }
  if(envelope)line(envelope,double?256:282,double?27.5:42,!double,smooth((t-10.05)/.81));
  if(wish)line(wish,double?311:282,double?40:42,true,smooth((t-(double?10.34:10.12))/.88));
  ctx.restore();
@@ -105,7 +137,7 @@ function setState(s,css=''){
 }
 function updateBigger(){
  if(viewer.open&&viewer.classList.contains("movieview")){
-  if(movie.readyState>1)ectx.drawImage(movie,0,0,720,1280);
+  if(movie.readyState>1)ectx.drawImage(movie,0,0,enlarged.width,enlarged.height);
   lettering(ectx,values(),movie.currentTime);
  }
 }
@@ -150,7 +182,8 @@ play.onclick=async()=>{
  if(!movie.paused){movie.pause();return}
  if(!previewing||movie.currentTime>=duration-.009)movie.currentTime=0;
  previewing=true;
- try{await movie.play()}catch(e){still();setState("当前浏览器没能播放视频。仍可保存高清贺卡。",'fail')}
+ const token=version;
+ try{await movie.play()}catch(e){if(token!==version)return;still();setState("当前浏览器没能播放视频。仍可保存高清贺卡。",'fail')}
 };
 last.onclick=async()=>{
  if(busy)return;
@@ -158,7 +191,8 @@ last.onclick=async()=>{
  card.classList.add('playing');
  movie.currentTime=15.728;
  if(innerWidth<=760)card.scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
- try{await movie.play();timeBar()}catch{still();setState('无法播放片尾，仍可保存图片或动图。','fail')}
+ const token=version;
+ try{await movie.play();timeBar()}catch{if(token!==version)return;still();setState('无法播放片尾，仍可保存图片或动图。','fail')}
 };
 sound.onclick=()=>{
  movie.muted=!movie.muted;
@@ -173,6 +207,7 @@ seek.oninput=()=>{
  playerLabel(!movie.paused);timeBar();
 };
 function onEdit(){
+ for(const toggle of [showTo,showBy])toggle.nextElementSibling.textContent=toggle.checked?'显示':'隐藏';
  if(previewing)still();
  setState(defaultMessage);
  $('length').textContent=note.value.length+' / 24';
@@ -215,10 +250,10 @@ async function makeImage(){
 }
 jpg.onclick=async()=>{
  if(busy)return;
- jpg.disabled=true;
+ locked(true);
  try{still();save(await makeImage(),label()+'.jpg','贺卡')}
  catch{setState('图片暂未生成，请稍后再试。','fail')}
- finally{jpg.disabled=false}
+ finally{locked(false)}
 };
 async function zoom(){
  if(busy)return;
@@ -239,14 +274,14 @@ enlarged.onclick=()=>play.click();
 $('dismiss').onclick=()=>viewer.close();
 viewer.onclick=e=>{if(e.target===viewer)viewer.close()};
 function locked(value){
- busy=value;
+ busy=value;formats.forEach(btn=>btn.disabled=value);
  last.disabled=writing.disabled=jpg.disabled=gif.disabled=mp4.disabled=seek.disabled=play.disabled=value;
  card.setAttribute('aria-busy',String(value));
  if(!value)mp4.querySelector('span').textContent="导出电影";
 }
 async function exportMovie(info){
  if(!globalThis.VideoEncoder||!globalThis.VideoDecoder)throw Error('WebCodecs');
- const source=new Input({source:new BufferSource(videoData),formats:[MP4]});
+ const source=new Input({source:new BufferSource(assets[Number(wide)].data),formats:[MP4]});
  let output;
  try{
   const vt=await source.getPrimaryVideoTrack(),at=await source.getPrimaryAudioTrack();
@@ -280,7 +315,7 @@ async function exportMovie(info){
     let total=0;
     const textLayer=document.createElement('canvas');
     textLayer.width=canvas.width;
-    textLayer.height=Math.round(canvas.width*.37);
+    textLayer.height=wide?canvas.height:Math.round(canvas.width*.37);
     const layer=textLayer.getContext('2d');
     let last=false;
     for await(const frame of samples.samples()){
@@ -290,7 +325,7 @@ async function exportMovie(info){
         if(!last){
          layer.clearRect(0,0,textLayer.width,textLayer.height);
          lettering(layer,info,elapsed);
-         if(elapsed>=17.66)last=true;
+         if(elapsed>=18.19)last=true;
         }
         ctx.drawImage(textLayer,0,0);
       }
@@ -329,11 +364,12 @@ mp4.onclick=async()=>{
 };
 // The train, snow and fireworks occupy the animated region. Re-encode only the caption on frame one.
 function makeGif(info){
- const W=324,H=576,offset=768;
+ const gifData=assets[Number(wide)].gif;
+ const W=wide?576:324,H=wide?324:576,offset=768;
  const palette=[];
  for(let i=0;i<256;i++)palette.push(Array.from(gifData.subarray(i*3,i*3+3)));
  const pixels=gifData.slice(offset,offset+W*H);
- const y0=Math.round(.21*W),y1=Math.round(.329*W);
+ const y0=wide?200:Math.round(.21*W),y1=wide?289:Math.round(.329*W);
  const title=Object.assign(document.createElement('canvas'),{width:W,height:y1-y0});
  const ink=Object.assign(document.createElement('canvas'),{width:W*4,height:y1*4});
  const pen=ink.getContext('2d');

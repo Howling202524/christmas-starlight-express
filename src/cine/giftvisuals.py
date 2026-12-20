@@ -21,6 +21,7 @@ class Aurora(celebrate.Finale):
  def rockets(self,t,aspect):
   event=[(-.73,.189,.297,1.175,1,1.,'heart'),(-.41,.796,.333,1.168,2,1.,'snow'),(1.64,.158,.393,1.07,0,.814,'shell'),(2.009,.822,.357,1.475,1,.78,'shell'),(3.436,.226,.342,1.556,2,.838,'shell'),(4.062,.827,.309,1.468,0,.78,'shell'),(4.898,.12,.418,1.041,0,.627,'shell')]
   for j,(start,x,y,rad,tint,intensity,kind) in enumerate(event):
+   if aspect>1: x,y,rad=[(.51,.24,1.46),(.89,.25,1.38),(.52,.32,1.45),(.88,.29,1.58),(.52,.27,1.56),(.87,.25,1.56),(.11,.15,1.06)][j]
    dt=(S-start+1.012)%DUR-1.012
    if not -.939<dt<2.63:continue
    p,R,U,F,w=celebrate.filmPoint(19.381,x,y,5.497,aspect)

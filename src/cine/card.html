@@ -24,6 +24,10 @@
 <div class="atmosphere" aria-hidden="true"><canvas id="sky"></canvas></div>
 <main>
 <section class="preview" aria-label="预览圣诞贺卡">
+<div class="formats" role="group" aria-label="画面比例">
+<button type="button" id="vertical" aria-pressed="true"><i></i>竖屏 9:16</button>
+<button type="button" id="horizontal" aria-pressed="false"><i></i>横屏 16:9</button>
+</div>
 <div class="frame">
  <div class="card" id="card">
   <img id="poster" alt="烟花和星星照亮圣诞树，一列载着礼物和小雪人的红色小火车从树下开过。">
@@ -49,8 +53,8 @@
 <form id="editor" autocomplete="off">
 <fieldset id="writing">
 <div class="pair">
- <label>送给<input type="text" name="to" id="recipient" placeholder="朋友的名字" maxlength="12" spellcheck="false"></label>
- <label>署名<input type="text" name="by" id="author" placeholder="你的名字" maxlength="12" spellcheck="false"></label>
+ <div><div class="fieldhead"><label for="recipient">送给</label><label class="switch"><input type="checkbox" id="showTo" checked aria-label="显示收件人名字"><span>显示</span></label></div><input type="text" name="to" id="recipient" placeholder="朋友的名字" maxlength="12" spellcheck="false"></div>
+ <div><div class="fieldhead"><label for="author">署名</label><label class="switch"><input type="checkbox" id="showBy" checked aria-label="显示署名"><span>显示</span></label></div><input type="text" name="by" id="author" placeholder="你的名字" maxlength="12" spellcheck="false"></div>
 </div>
 <div class="row"><label for="note">圣诞祝福</label><button type="button" id="last"><svg><use href="#ico-play"/></svg>预览片尾</button><button type="button" id="idea"><svg><use href="#ico-refresh"/></svg>换一句</button></div>
 <div class="field"><textarea id="note" rows="2" maxlength="24" spellcheck="false" placeholder="想对朋友说的话">把这一树的好运，都送给你</textarea><span id="length">12 / 24</span></div>
@@ -60,7 +64,7 @@
  <button id="gif" type="button"><svg><use href="#ico-gif"/></svg>保存动图</button>
  <button id="mp4" type="button"><svg><use href="#ico-film"/></svg><span>导出电影</span></button>
 </div>
-<div id="notice" role="status" aria-live="polite">名字和署名可留空。影片含音乐，可直接发给朋友。</div>
+<div id="notice" role="status" aria-live="polite">关闭显示会保留输入内容，预览和导出时隐藏对应名字。</div>
 </form>
 <footer><svg class="spark"><use href="#star"/></svg><span>12 · 25</span><svg class="spark"><use href="#star"/></svg></footer>
 </section>
@@ -69,6 +73,9 @@
 <script id="gifdata" type="application/octet-stream">GIFDATA</script>
 <script id="jpgdata" type="application/octet-stream">IMGDATA</script>
 <script id="mp4data" type="application/octet-stream">MOVDATA</script>
+<script id="widegif" type="application/octet-stream">WGIFDATA</script>
+<script id="widejpg" type="application/octet-stream">WIMGDATA</script>
+<script id="widemp4" type="application/octet-stream">WMOVDATA</script>
 <script>/*APP*/</script>
 </body>
 </html>

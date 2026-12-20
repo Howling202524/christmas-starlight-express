@@ -1,7 +1,8 @@
 const fs=require('fs'), cp=require('child_process'), {GIFEncoder,quantize,applyPalette}=require('gifenc');
 const ff=cp.execFileSync('python',['-c','import imageio_ffmpeg as f;print(f.get_ffmpeg_exe())'],{encoding:'utf8'}).trim();
-const w=+(process.argv[2]||288),h=Math.round(w*16/9),n=80,step=w*h*4;
-const data=cp.execFileSync(ff,['-v','error','-i','plainloop.mkv','-vf','scale='+w+':'+h+':flags=lanczos','-pix_fmt','rgba','-f','rawvideo','-'],{maxBuffer:1024*1024*150});
+const wide=process.argv[2]==='wide';
+const w=wide?576:+(process.argv[2]||324),h=wide?324:Math.round(w*16/9),n=80,step=w*h*4;
+const data=cp.execFileSync(ff,['-v','error','-i',wide?'wideloop.mp4':'plainloop.mkv','-vf','scale='+w+':'+h+':flags=lanczos','-pix_fmt','rgba','-f','rawvideo','-'],{maxBuffer:1024*1024*150});
 const picks=Buffer.concat([0,5,13,25,33,40,47,64,72].map(i=>data.subarray(i*step,i*step+step)));
 const palette=quantize(new Uint8Array(picks),255);
 let a = 57;
@@ -46,13 +47,13 @@ for(let k0=-n;k0<n;k0++){ const i=(k0+n)%n;
    if(k0!==-n && ((dMax<gate*1.56&&dRgb<gate*gate) || prevI[k]===idx[k])){e[k]=255;continue}
    prev[j]=x[j];prev[j+1]=x[j+1];prev[j+2]=x[j+2];prevI[k]=idx[k];
   }
-  if(k0<0)continue; if(!i){e.set(prevI);fs.writeFileSync('firstpix.bin',prevI)}else{e.fill(255,Math.round(w*.21)*w,Math.round(w*.329)*w);}g.writeFrame(e,w,h,{palette:i?undefined:copy,delay:80,dispose:1,repeat:0,transparent:i>0,transparentIndex:255});if(k0===0)fs.writeFileSync('header.bin',g.bytes());
+  if(k0<0)continue; if(!i){e.set(prevI);fs.writeFileSync('firstpix.bin',prevI)}else if(wide){for(let y=200;y<289;y++)e.fill(255,y*w,y*w+299)}else{e.fill(255,Math.round(w*.21)*w,Math.round(w*.329)*w);}g.writeFrame(e,w,h,{palette:i?undefined:copy,delay:80,dispose:1,repeat:0,transparent:i>0,transparentIndex:255});if(k0===0)fs.writeFileSync('header.bin',g.bytes());
  }
 }
 for(const {g,th} of encoders){
  g.finish();
  const title='cycle-'+w+'-'+th+'.gif';
- fs.writeFileSync('editor-base.gif',g.bytesView());fs.writeFileSync('editor-gif.bin',Buffer.concat([new Uint8Array(copy.flat()),fs.readFileSync('firstpix.bin'),g.bytes().subarray(fs.statSync('header.bin').size)]));console.log(title,g.bytesView().length);
+ fs.writeFileSync('editor-base.gif',g.bytesView());fs.writeFileSync(wide?'wide-editor.bin':'editor-gif.bin',Buffer.concat([new Uint8Array(copy.flat()),fs.readFileSync('firstpix.bin'),g.bytes().subarray(fs.statSync('header.bin').size)]));console.log(title,g.bytesView().length);
 }
 
 

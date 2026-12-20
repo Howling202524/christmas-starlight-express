@@ -6,7 +6,11 @@
 
 ## 送给朋友
 
-**[下载离线定制工具](https://github.com/Howling202524/christmas-starlight-express/raw/refs/heads/main/index.html)**，用电脑上的 Chrome 或 Edge 打开下载的 HTML 文件。填写朋友的名字、祝福和署名，点「预览片尾」，就能保存贺卡、动图或导出带音乐的竖屏电影。内容在本机处理，无需登录。
+**[下载离线定制工具](https://github.com/Howling202524/christmas-starlight-express/raw/refs/heads/main/index.html)**，用电脑上的 Chrome 或 Edge 打开下载的 HTML 文件。选择「竖屏 9:16」或「横屏 16:9」，填写祝福后点「预览片尾」。切换比例会保留播放进度、文字和显示设置，贺卡、动图和音乐电影都按当前比例导出。
+
+「送给」和「署名」各有一个独立开关，默认都显示。关闭后输入框仍保留文字，预览与导出会隐藏对应名字。隐藏的收件人也不会出现在文件名中。
+
+定制电影长 22.5 秒，横屏为 1280 × 720，竖屏为 720 × 1280，均为 30 fps。内容在本机处理，无需登录。
 
 | 成品 | 规格 |
 | --- | --- |
@@ -60,4 +64,16 @@ python unpack.py
 node build.cjs
 ```
 
-生成的 personal.html 可单独使用。编辑器使用 Mediabunny、gifenc 和 esbuild，第三方许可说明包含在离线文件内。
+打包结果写入仓库根目录的 index.html，可单独使用。
+
+若需重新生成横屏模板，在完成横屏渲染后运行以下命令。
+
+```powershell
+python wide_assets.py tail landscape-master.mp4
+python wide_assets.py cover
+python wide_assets.py loop
+node customgif.cjs wide
+node build.cjs
+```
+
+编辑器使用 Mediabunny、gifenc 和 esbuild，第三方许可说明包含在离线文件内。

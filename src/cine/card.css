@@ -131,3 +131,34 @@ footer .spark{height:9px;width:9px;opacity:.83}
 #mp4:disabled{border-color:#b7995e;color:#e2c483;background:linear-gradient(to right,#b281373d var(--done,0%),#101d33 var(--done,0%));opacity:1}
 #mp4:disabled svg{display:none}
 @media(max-width:760px){h1{letter-spacing:.042em}h1:after{content:"电影版";vertical-align:middle;font:500 11px/1.15 "Microsoft YaHei",sans-serif;letter-spacing:.09em;padding:3px 6px 4px;margin-left:12px;border:1px solid #e6ba7587;border-radius:5px}.player{margin:8px -23px 0}}
+
+.formats{display:flex;width:max-content;margin:0 auto 14px;border:1px solid #dfbc754f;border-radius:11px;padding:3px;background:#08142aea}
+.formats button{border-radius:8px;min-width:108px;padding:7px 10px;color:#bfcde1;font-size:13px;line-height:1.6}
+.formats i{width:10px;height:15px;border:1.5px solid currentColor;border-radius:2px}
+#horizontal i{width:16px;height:10px}
+.formats button[aria-pressed=true]{background:#ffdda0;color:#2e2415;font-weight:600}
+.fieldhead{display:flex;align-items:center;justify-content:space-between}
+.switch{display:flex;align-items:center;cursor:pointer;gap:5px;min-height:28px;font-size:12px;letter-spacing:0;color:#f2d298}
+.switch input[type=checkbox]{appearance:none;width:29px;height:17px;border-radius:16px;margin:0;padding:2px;background:#465574;border:none;cursor:pointer}
+.switch input[type=checkbox]::after{content:"";display:block;background:white;width:13px;height:13px;border-radius:50%}
+.switch input:checked{background:#f4cb88}
+.switch input:checked::after{transform:translateX(12px);background:#31251b}
+.switch input:focus-visible{outline:2px solid white;outline-offset:3px}
+.switch input:not(:checked)+span{color:#b0b9c7}
+.pair>div{min-width:0}
+.pair>div:has(input:not(:checked)[type=checkbox]) input[type=text]{color:#a2aec2}
+body.wide .card{aspect-ratio:16/9}
+body.wide #viewer.movieview #enlarged{aspect-ratio:16/9;width:min(96vw,164svh)}
+@media(min-width:761px){
+ .preview{width:min(100%,max(250px,40.5svh),423px)}
+ body.wide main{width:min(95vw,1340px);grid-template-columns:minmax(0,1.75fr) minmax(335px,1fr);gap:clamp(26px,4vw,72px)}
+ body.wide .preview{width:100%}
+}
+@media(max-width:760px){
+ .formats{position:relative;left:50%;transform:translateX(-50%);margin:0 0 12px}
+ .preview{width:min(100%,max(190px,22svh),304px)}
+ body.wide .preview{width:100%}
+ body.wide .player{margin-inline:0}
+ header{margin-bottom:10px}
+ .switch{min-height:30px}
+}

@@ -1,3 +1,4 @@
+uniform float caption;
 uniform sampler2D letters;
 uniform sampler2D stroke;
 float streak(vec2 p,float scale){
@@ -19,7 +20,7 @@ vec3 typeface(vec3 sky,vec2 uv){
  float bottom=mix(.046,.514,smoothstep(15.944,17.481,t));
  float a=1.-smoothstep(top-.011,top+.013,p.x-(p.y-.301)*.097);
  float b=1.-smoothstep(bottom-.011,bottom+.013,p.x-(p.y-.51)*.097);
- float c=smoothstep(16.944+p.x*.582,17.746+p.x*.582,t);
+ float c=caption*smoothstep(16.944+p.x*.582,17.746+p.x*.582,t);
  float d=mix(smoothstep(15.089,16.274,t),c,smoothstep(.593,.663,p.y));
  vec4 reveal=vec4(a,b,c,d);
  vec4 mask=texture(letters,p)*reveal;
