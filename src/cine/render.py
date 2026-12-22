@@ -140,14 +140,18 @@ class Renderer:
   return self.c.framebuffer([tx],depth)
  def transforms(self,t,a):
   return {name:(model(Y*TOP,ry(a+.32*sin(t*1.36))) if name=='topper' else model()) for name in self.items}
+ def scene_objects(self,t,a):
+  return transforms(t,a,self.items)
+ def camera(self,t):
+  return camera(t,self.W/self.H)
  def render(self,t,dx=0.,dy=0.,read=True):
   c=self.c
-  eye,target,vp,a,foc,zoom=camera(t,self.W/self.H)
+  eye,target,vp,a,foc,zoom=self.camera(t)
   vp[0]+=vp[3]*dx*2./self.W
   vp[1]+=vp[3]*dy*2./self.H
   ill=illumination(t)
   self.blaze=lens(t,eye,vp)
-  world=transforms(t,a,self.items)
+  world=self.scene_objects(t,a)
   comet=cometpos(t)
   engine=trainpoint(t,v(.597,.705,0))
   if not self.lit_cached:
@@ -155,7 +159,7 @@ class Renderer:
    c.enable_only(gl.DEPTH_TEST)
    assign(self.shadow,lightView=self.lightView)
    for name,m in world:
-    if name in ('topper','town','train','car1','car2','car3','wheel','rod'):continue
+    if self.items[name][1] is None or name in ('topper','town','train','car1','car2','car3','wheel','rod'):continue
     assign(self.shadow,world=m)
     self.items[name][1].render()
    self.lit_cached=True
@@ -169,8 +173,12 @@ class Renderer:
   c.enable_only(gl.DEPTH_TEST)
   for name,m in world:
    if name=="town" and 7.5<=t<(12.09 if self.W>self.H else 10.61):continue
+   if name=='bracket' and getattr(self,'capture',False):
+    self.background_depth=self.depth_map()
    assign(self.obj,world=m)
    self.items[name][0].render()
+  if getattr(self,'capture',False):
+   self.pendant_mask=self.depth_map() < self.background_depth
   self.crystals.draw(t,vp,eye)
   c.enable_only(0)
   self.lens.use()

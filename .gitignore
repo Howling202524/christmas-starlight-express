@@ -12,3 +12,5 @@ src/cine/*.bin
 src/cine/*.gif
 src/cine/*.jpg
 src/cine/personal.html
+src/cine/carriage-portrait/
+src/cine/carriage-wide/

@@ -5,9 +5,14 @@ from pathlib import Path
 
 root = Path(__file__).resolve().parent
 page = (root.parent.parent / "index.html").read_text(encoding="utf-8")
-for tag, filename in (("gifdata", "editor-gif.bin"), ("jpgdata", "poster.jpg"), ("mp4data", "cinebase.mp4"), ("widegif", "wide-editor.bin"), ("widejpg", "wideposter.jpg"), ("widemp4", "widebase.mp4")):
+for tag, filename in (("gifdata", "editor-gif.bin"), ("jpgdata", "poster.jpg"), ("mp4data", "cinebase.mp4"), ("widegif", "wide-editor.bin"), ("widejpg", "wideposter.jpg"), ("widemp4", "widebase.mp4"),
+                      ("portraitCover", "cine-cover.bin"), ("wideCover", "wide-cover.bin"),
+                      ("portraitPlane", "cine-planes.bin"), ("widePlane", "wide-planes.bin"),
+                      ("portraitFilm", "cine-pendant.mp4"), ("wideFilm", "wide-pendant.mp4")):
     payload = re.search(fr'<script id="{tag}" type="application/octet-stream">([^<]+)</script>', page)
     if not payload:
+        if tag in ('portraitCover','wideCover','portraitPlane','widePlane','portraitFilm','wideFilm'):
+            continue  # Earlier distributions did not include the carriage shot.
         raise ValueError(tag)
     target = root / filename
     if target.exists():

@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="color-scheme" content="dark">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23ffce73' d='M16 0L20 12L32 16L20 20L16 32L12 20L0 16L12 12Z'/%3E%3C/svg%3E">
 <title>圣诞星光列车 · 给朋友的圣诞电影</title>
 <style>/*STYLE*/</style>
 </head>
@@ -59,6 +60,38 @@
 <div class="row"><label for="note">圣诞祝福</label><button type="button" id="last"><svg><use href="#ico-play"/></svg>预览片尾</button><button type="button" id="idea"><svg><use href="#ico-refresh"/></svg>换一句</button></div>
 <div class="field"><textarea id="note" rows="2" maxlength="24" spellcheck="false" placeholder="想对朋友说的话">把这一树的好运，都送给你</textarea><span id="length">12 / 24</span></div>
 </fieldset>
+<fieldset id="effects">
+ <details name="scene">
+  <summary>车厢悬挂相框</summary>
+  <label class="upload">选择头像<input type="file" id="photoFile" accept="image/png,image/jpeg,image/webp"></label>
+  <div id="photoTools" hidden>
+   <div class="tools">
+    <canvas id="photoSample" width="160" height="160"></canvas>
+    <div>
+     <select id="rim" aria-label="相框内饰"><option value="plain">原色照片</option><option value="pine">圣诞花环</option><option value="gold">复古金框</option><option value="ice">冰晶相框</option><option value="star">星光相框</option></select>
+     <label>缩放<input id="scalePhoto" type="range" min="1" max="4" step=".01" value="1"></label>
+     <label>水平<input id="cropX" type="range" value="50"></label>
+     <label>垂直<input id="cropY" type="range" value="50"></label>
+    </div>
+   </div>
+   <div class="actions"><label><input type="checkbox" id="usePhoto" checked>显示头像</label><button type="button" id="removePhoto">移除</button><button type="button" id="seeTrain">播放特写</button></div>
+  </div>
+ </details>
+ <details id="firePanel" name="scene">
+  <summary>烟花秀</summary>
+  <div class="actions"><select id="themes" aria-label="烟花方案"></select><span id="colors"><input type="color" aria-label="主色"><input type="color" aria-label="辅色"><input type="color" aria-label="点缀色"></span></div>
+  <div class="sample"><canvas id="shellSample" width="360" height="240"></canvas><span id="sampleTitle"></span></div>
+  <div id="showStatus"></div>
+  <div id="shells"></div>
+  <div class="sliders">
+   <label>密度<input id="density" type="range" min="1" max="5" value="3"></label>
+   <label>大小<input id="sizeFX" type="range" min="65" max="135" value="100"></label>
+   <label>拖尾<input id="trail" type="range" min="0" max="155" value="100"></label>
+  </div>
+  <div class="actions"><label><input type="checkbox" id="sync" checked>跟随节拍</label><label><input type="checkbox" id="light" checked>环境光</label><label><input type="checkbox" id="finale" checked>结尾齐放</label></div>
+  <div class="actions"><button type="button" id="shuffle">重新编排</button><button type="button" id="seeShow">预览烟花秀</button></div>
+ </details>
+</fieldset>
 <div class="cta">
  <button id="jpg" type="button"><svg><use href="#ico-image"/></svg>保存贺卡</button>
  <button id="gif" type="button"><svg><use href="#ico-gif"/></svg>保存动图</button>
@@ -70,6 +103,12 @@
 </section>
 </main>
 <dialog id="viewer" aria-label="放大预览"><button id="dismiss" aria-label="关闭预览"><svg><use href="#ico-close"/></svg></button><img alt="圣诞贺卡预览"><canvas id="enlarged" width="720" height="1280" aria-label="动画预览"></canvas></dialog>
+<script id="portraitCover" type="application/octet-stream">PORTRAIT_COVER</script>
+<script id="wideCover" type="application/octet-stream">WIDE_COVER</script>
+<script id="portraitPlane" type="application/octet-stream">PORTRAIT_PLANE</script>
+<script id="widePlane" type="application/octet-stream">WIDE_PLANE</script>
+<script id="portraitFilm" type="application/octet-stream">PORTRAIT_FILM</script>
+<script id="wideFilm" type="application/octet-stream">WIDE_FILM</script>
 <script id="gifdata" type="application/octet-stream">GIFDATA</script>
 <script id="jpgdata" type="application/octet-stream">IMGDATA</script>
 <script id="mp4data" type="application/octet-stream">MOVDATA</script>

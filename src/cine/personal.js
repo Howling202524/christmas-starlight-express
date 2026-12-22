@@ -1,3 +1,4 @@
+import { decorate, setupEffects, hasPhoto, drawCover } from './effects.js';
 import { Input, BufferSource, MP4, VideoSampleSink, EncodedPacketSink, EncodedAudioPacketSource, Output, Mp4OutputFormat, BufferTarget, CanvasSource, canEncodeVideo } from 'mediabunny';
 
 import { GIFEncoder,applyPalette } from 'gifenc';
@@ -33,7 +34,14 @@ const assets=[['gifdata','mp4data','jpgdata'],['widegif','widemp4','widejpg']].m
  const data=bytes(filmId);
  return {data,gif:bytes(gifId),url:URL.createObjectURL(new Blob([data],{type:'video/mp4'})),image:URL.createObjectURL(new Blob([bytes(imgId)],{type:'image/jpeg'}))};
 });
+const carriageFilms=['portraitFilm','wideFilm'].map(id=>{
+ const data=bytes(id);
+ return {data,url:URL.createObjectURL(new Blob([data],{type:'video/mp4'}))};
+});
 let wide=false,version=0;
+function currentFilm(){
+ return (hasPhoto()?carriageFilms:assets)[Number(wide)];
+}
 function switchFormat(next,init=false){
  if(busy||(!init&&next===wide))return;
  const resume=previewing&&!movie.paused;
@@ -45,7 +53,7 @@ function switchFormat(next,init=false){
  formats.forEach((b,i)=>b.setAttribute('aria-pressed',String(Boolean(i)===wide)));
  const asset=assets[Number(wide)];
  poster.src=asset.image;
- movie.src=asset.url;
+ movie.src=currentFilm().url;
  ink.width=wide?2560:1440;ink.height=wide?1440:2560;
  enlarged.width=wide?1280:720;enlarged.height=wide?720:1280;
  if(previewing)movie.currentTime=Math.min(at,duration-.034);
@@ -127,32 +135,41 @@ function lettering(ctx,data,t=duration){
  ctx.restore();
 }
 const ictx=ink.getContext('2d');
-function updateTitle(){
+function updateTitle(time=movie.currentTime){
  ictx.clearRect(0,0,ink.width,ink.height);
+ if(previewing)decorate(ictx,time);
+ else drawCover(ictx);
  lettering(ictx,values(),previewing?movie.currentTime:duration);
 }
 function setState(s,css=''){
  notice.className=css;
  notice.textContent=s;
 }
-function updateBigger(){
+function updateBigger(time=movie.currentTime){
  if(viewer.open&&viewer.classList.contains("movieview")){
   if(movie.readyState>1)ectx.drawImage(movie,0,0,enlarged.width,enlarged.height);
+  decorate(ectx,time);
   lettering(ectx,values(),movie.currentTime);
  }
 }
-function timeBar(){
- updateBigger();
+function timeBar(time=movie.currentTime){
+ updateBigger(time);
  const val=previewing?movie.currentTime:0;
  seek.value=val;
  seek.style.setProperty('--pct',(val*100/duration).toFixed(3)+'%');
  const second=Math.max(0,Math.ceil(10*(duration-val))/10);
  $('runtime').textContent='0:'+second.toFixed(1).padStart(4,'0');
- updateTitle();
+ updateTitle(time);
 }
-function tick(){
- timeBar();
- if(previewing&&!movie.paused)loop=requestAnimationFrame(tick);
+function stopTick(){
+ if(movie.cancelVideoFrameCallback)movie.cancelVideoFrameCallback(loop);
+ else cancelAnimationFrame(loop);
+}
+function tick(now,frame){
+ timeBar(frame?.mediaTime ?? movie.currentTime);
+ if(previewing&&!movie.paused){
+  loop=movie.requestVideoFrameCallback ? movie.requestVideoFrameCallback(tick) : requestAnimationFrame(tick);
+ }
 }
 function setIcon(btn,name){
  btn.querySelector('use').setAttribute('href','#ico-'+name);
@@ -166,18 +183,18 @@ function still(){
  previewing=false;
  movie.pause();
  card.classList.remove('playing');
- cancelAnimationFrame(loop);
+ stopTick();
  playerLabel(false);
  timeBar();
 }
 movie.onended=still;
-movie.onseeked=timeBar;
+movie.onseeked=()=>timeBar();
 movie.onplay=()=>{
  card.classList.add('playing');
  playerLabel(true);
- cancelAnimationFrame(loop);tick();
+ stopTick();tick();
 };
-movie.onpause=()=>{playerLabel(false);cancelAnimationFrame(loop);timeBar()};
+movie.onpause=()=>{playerLabel(false);stopTick();timeBar()};
 play.onclick=async()=>{
  if(!movie.paused){movie.pause();return}
  if(!previewing||movie.currentTime>=duration-.009)movie.currentTime=0;
@@ -189,7 +206,7 @@ last.onclick=async()=>{
  if(busy)return;
  previewing=true;
  card.classList.add('playing');
- movie.currentTime=15.728;
+ movie.currentTime=15.24;
  if(innerWidth<=760)card.scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
  const token=version;
  try{await movie.play();timeBar()}catch{if(token!==version)return;still();setState('无法播放片尾，仍可保存图片或动图。','fail')}
@@ -214,7 +231,25 @@ function onEdit(){
  updateTitle();
 }
 editor.onsubmit=ev=>ev.preventDefault();
-editor.addEventListener('input',onEdit);
+writing.addEventListener('input',onEdit);
+function showTrain(playShot=false){
+ movie.pause();
+ previewing=true;
+ card.classList.add('playing');
+ const film=currentFilm();
+ if(movie.src!==film.url){
+  version++;
+  movie.src=film.url;
+ }
+ movie.currentTime=playShot?2.5:4.1;
+ playerLabel(false);
+ if(playShot){
+  if(innerWidth<=760)card.scrollIntoView({block:'center'});
+  play.click();
+ }
+ timeBar();
+}
+setupEffects(showTrain,timeBar,()=>last.click(),setState);
 idea.onclick=()=>{
  let i=suggestions.indexOf(note.value);
  note.value=suggestions[(i+1)%suggestions.length];
@@ -243,6 +278,7 @@ async function makeImage(){
  canvas.height=poster.naturalHeight;
  const ctx=canvas.getContext('2d',{alpha:false});
  ctx.drawImage(poster,0,0);
+ drawCover(ctx);
  lettering(ctx,values());
  const b=await new Promise(y=>canvas.toBlob(y,'image/jpeg',.965));
  if(!b)throw new Error('无法生成图片');
@@ -275,13 +311,13 @@ $('dismiss').onclick=()=>viewer.close();
 viewer.onclick=e=>{if(e.target===viewer)viewer.close()};
 function locked(value){
  busy=value;formats.forEach(btn=>btn.disabled=value);
- last.disabled=writing.disabled=jpg.disabled=gif.disabled=mp4.disabled=seek.disabled=play.disabled=value;
+ $('effects').disabled=last.disabled=writing.disabled=jpg.disabled=gif.disabled=mp4.disabled=seek.disabled=play.disabled=value;
  card.setAttribute('aria-busy',String(value));
  if(!value)mp4.querySelector('span').textContent="导出电影";
 }
 async function exportMovie(info){
  if(!globalThis.VideoEncoder||!globalThis.VideoDecoder)throw Error('WebCodecs');
- const source=new Input({source:new BufferSource(assets[Number(wide)].data),formats:[MP4]});
+ const source=new Input({source:new BufferSource(currentFilm().data),formats:[MP4]});
  let output;
  try{
   const vt=await source.getPrimaryVideoTrack(),at=await source.getPrimaryAudioTrack();
@@ -321,6 +357,7 @@ async function exportMovie(info){
     for await(const frame of samples.samples()){
       const elapsed=total/30;
       try{frame.draw(ctx,0,0,canvas.width,canvas.height)}finally{frame.close()}
+      decorate(ctx,elapsed);
       if(elapsed>=16.15){
         if(!last){
          layer.clearRect(0,0,textLayer.width,textLayer.height);
